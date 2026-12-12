@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Twibbon Sentara Akupunktur</title>
+<meta name="theme-color" content="#0D4059">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+@font-face{font-family:Marcellus;src:url(fonts/marcellus.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Plus Jakarta Sans";src:url(fonts/jakarta-500.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Plus Jakarta Sans";src:url(fonts/jakarta-600.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Plus Jakarta Sans";src:url(fonts/jakarta-700.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Plus Jakarta Sans";src:url(fonts/jakarta-800.woff2) format("woff2");font-weight:800;font-display:swap}
+:root{--navy:#0D4059;--deep:#092E41;--green:#00C060;--green-d:#00A354;--blue:#277DA1;--ink:#07283A;--bg:#E9F0F4;--card:#F6F9FB;--line:#CFDDE5;--muted:#34576B;--red:#B3261E}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--navy);font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:15px;line-height:1.4;-webkit-tap-highlight-color:transparent}
+header{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:12px}
+header img{width:40px;height:40px;border-radius:50%;background:#fff}
+header .t1{font-family:Marcellus,serif;font-size:20px;letter-spacing:3px;line-height:1}
+header .t2{font-weight:800;font-size:11px;letter-spacing:4px;color:var(--green);margin-top:3px}
+.tabs{display:flex;gap:6px;padding:10px 16px;background:var(--navy);position:sticky;top:60px;z-index:4}
+.tabs button{flex:1;min-height:44px;border:0;border-radius:12px;font-weight:800;font-size:15px;font-family:inherit;background:rgba(255,255,255,.12);color:#fff;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--green);color:var(--ink)}
+main{max-width:560px;margin:0 auto;padding:16px 16px 120px;display:flex;flex-direction:column;gap:16px}
+.preview{display:flex;justify-content:center}
+#cv{height:56vh;width:auto;max-width:100%;aspect-ratio:1080/1920;border-radius:14px;box-shadow:0 8px 24px rgba(13,64,89,.25);touch-action:none;background:var(--navy)}
+.hint{color:var(--muted);font-size:13px;text-align:center}
+.card{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.card h2{margin:0;font-size:18px;font-weight:800}
+label{font-weight:700}
+input[type=text],textarea,select{width:100%;padding:12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--navy);font:inherit}
+textarea{resize:vertical}
+input[type=range]{width:100%;height:36px;accent-color:var(--green-d)}
+input[type=color]{width:56px;height:44px;padding:0;border:2px solid var(--line);border-radius:10px;background:#fff}
+.btn{min-height:48px;border:0;border-radius:12px;font-weight:800;font-size:15px;font-family:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 14px}
+.btn.primary{background:var(--navy);color:#fff}
+.btn.green{background:var(--green);color:var(--ink)}
+.btn.ghost{background:transparent;border:2px solid var(--line);color:var(--navy)}
+.btn.danger{background:transparent;border:2px solid var(--red);color:var(--red)}
+.filebtn{position:relative;overflow:hidden}
+.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.item{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--bg)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cropbox{position:relative;align-self:center;max-width:100%;touch-action:none;line-height:0;background:#fff;border-radius:8px;overflow:hidden;cursor:crosshair}
+.cropbox img{display:block;max-width:100%;max-height:55vh;pointer-events:none;user-select:none}
+.sel{position:absolute;border:3px solid var(--green);box-shadow:0 0 0 9999px rgba(0,0,0,.55);pointer-events:none}
+.small{color:var(--muted);font-size:13px}
+.hidden{display:none!important}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#fff;border-top:2px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center}
+.bar .btn{flex:1;max-width:260px}
+#result{width:100%;border-radius:10px;border:2px solid var(--line)}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;font-size:14px;z-index:9;max-width:90vw;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<header>
+  <img src="logo.png" alt="">
+  <div><div class="t1">SENTARA</div><div class="t2">TWIBBON STORY</div></div>
+</header>
+<div class="tabs" role="group" aria-label="Pilih twibbon">
+  <button type="button" id="tabT" aria-pressed="true">Testimoni Chat</button>
+  <button type="button" id="tabR" aria-pressed="false">Waktu Treatment</button>
+</div>
+
+<main>
+  <div class="preview"><canvas id="cv" width="1080" height="1920" aria-label="Pratinjau twibbon"></canvas></div>
+  <div class="hint">Geser foto langsung di pratinjau untuk mengatur posisinya.</div>
+
+  <!-- ============ TESTIMONI ============ -->
+  <section id="pT">
+    <div class="card">
+      <h2>Screenshot chat</h2>
+      <div class="btn green filebtn">Pilih screenshot chat<input type="file" accept="image/*" id="tFile" aria-label="Pilih screenshot chat"></div>
+      <div id="tPhotoCtl" class="hidden" style="display:flex;flex-direction:column;gap:10px">
+        <label>Crop gambar</label>
+        <div class="cropbox" id="cropBox"><img id="cropImg" alt="Area crop" draggable="false"><div class="sel hidden" id="selBox"></div></div>
+        <div class="small">Geser jari pada gambar untuk memilih bagian chat yang dipakai.</div>
+        <button type="button" class="btn primary" id="tCrop">Terapkan crop</button>
+        <button type="button" class="btn ghost" id="tReset">Kembalikan gambar asli</button>
+        <label for="tFit">Cara pas di layar</label>
+        <select id="tFit">
+          <option value="fit">Utuh (seluruh gambar terlihat)</option>
+          <option value="width">Lebar penuh</option>
+          <option value="cover">Isi penuh (tepi terpotong)</option>
+        </select>
+        <label for="tZoom">Zoom: <span id="tZoomV">100</span>%</label>
+        <input type="range" id="tZoom" min="100" max="300" value="100">
+        <label for="tPx">Geser kiri-kanan</label>
+        <input type="range" id="tPx" min="-100" max="100" value="0">
+        <label for="tPy">Geser atas-bawah</label>
+        <input type="range" id="tPy" min="-100" max="100" value="0">
+        <button type="button" class="btn danger" id="tDel">Hapus screenshot</button>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h2>Edit teks</h2>
+      <label for="tTitle">Judul</label>
+      <input type="text" id="tTitle" maxlength="20">
+      <label for="tCap">Keterangan keluhan / hasil terapi</label>
+      <textarea id="tCap" rows="3" maxlength="140"></textarea>
+      <label for="tWa">Nomor WhatsApp</label>
+      <input type="text" id="tWa" inputmode="tel">
+      <label for="tIg">Instagram</label>
+      <input type="text" id="tIg">
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h2>Tambah tulisan</h2>
+      <div id="tExtras" style="display:flex;flex-direction:column;gap:10px"></div>
+      <button type="button" class="btn primary" id="tAdd">+ Tambah tulisan</button>
+    </div>
+  </section>
+
+  <!-- ============ TREATMENT ============ -->
+  <section id="pR" class="hidden">
+    <div class="card">
+      <h2>Foto treatment</h2>
+      <div class="btn green filebtn">Pilih foto dari galeri<input type="file" accept="image/*" id="rFile" aria-label="Pilih foto treatment"></div>
+      <div id="rPhotoCtl" class="hidden" style="display:flex;flex-direction:column;gap:10px">
+        <label for="rZoom">Zoom: <span id="rZoomV">100</span>%</label>
+        <input type="range" id="rZoom" min="100" max="300" value="100">
+        <label for="rPx">Geser kiri-kanan</label>
+        <input type="range" id="rPx" min="-100" max="100" value="0">
+        <label for="rPy">Geser atas-bawah</label>
+        <input type="range" id="rPy" min="-100" max="100" value="0">
+        <button type="button" class="btn danger" id="rDel">Hapus foto</button>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h2>Teks template</h2>
+      <label for="rCap">Keluhan / judul bar bawah</label>
+      <input type="text" id="rCap" maxlength="40">
+      <label for="rHandle">Akun Instagram</label>
+      <input type="text" id="rHandle">
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h2>Tulisan tambahan</h2>
+      <div id="rExtras" style="display:flex;flex-direction:column;gap:10px"></div>
+      <button type="button" class="btn primary" id="rAdd">+ Tambah tulisan</button>
+    </div>
+  </section>
+
+  <div class="card hidden" id="resCard">
+    <h2>Hasil</h2>
+    <img id="result" alt="Hasil twibbon">
+    <div class="small">Jika tombol Simpan tidak berjalan, tekan lama pada gambar lalu pilih Simpan / Unduh.</div>
+  </div>
+</main>
+
+<div class="bar">
+  <button type="button" class="btn ghost" id="bShare">Bagikan ke IG</button>
+  <button type="button" class="btn green" id="bSave">Simpan gambar</button>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+const $ = (id) => document.getElementById(id);
+const W = 1080, H = 1920;
+const SANS = "'Plus Jakarta Sans', sans-serif";
+const cv = $('cv'), g = cv.getContext('2d');
+let mode = 'T';
+let logo = null;
+
+/* ---------- penyimpanan teks (foto tidak disimpan) ---------- */
+const LS = 'twibbon-sentara-v1';
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(LS) || '{}') || {}; } catch (e) { saved = {}; }
+function persist(){
+  try { localStorage.setItem(LS, JSON.stringify({ tWa: T.wa, tIg: T.ig, tTitle: T.title, rHandle: R.handle })); } catch (e) {}
+}
+
+const T = {
+  title: saved.tTitle || 'Testimoni',
+  caption: 'Terapi akupunktur untuk keluhan nyeri punggung, Alhamdulillah ada perubahan setelah terapi',
+  wa: saved.tWa || '0852-9256-6690',
+  ig: saved.tIg || '@sentara_akupunktur',
+  photo: null, orig: null, fit: 'fit', zoom: 100, px: 0, py: 0, extras: []
+};
+const R = {
+  caption: 'AKUPUNKTUR [KELUHAN]',
+  handle: saved.rHandle || 'Sentara_Akupunktur',
+  photo: null, zoom: 100, px: 0, py: 0, texts: []
+};
+let nextId = 1;
+
+/* ---------- helper gambar ---------- */
+function loadImg(src){ return new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; }); }
+function rr(x, y, w, h, r){ g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+function wrap(t, mw){ const o = []; for (const para of String(t).split('\n')) { let l = ''; for (const w of para.split(/\s+/)) { const n = l ? l + ' ' + w : w; if (g.measureText(n).width > mw && l) { o.push(l); l = w; } else l = n; } o.push(l); } return o; }
+function spaced(text, x, y, sp, align){
+  let total = 0; const ws = [];
+  for (const ch of text) { const w = g.measureText(ch).width; ws.push(w); total += w + sp; }
+  total -= sp;
+  let cx = align === 'center' ? x - total / 2 : x; let i = 0;
+  const a = g.textAlign; g.textAlign = 'left';
+  for (const ch of text) { g.fillText(ch, cx, y); cx += ws[i++] + sp; }
+  g.textAlign = a;
+}
+function ring(cx, cy, r, col){ g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.strokeStyle = col; g.lineWidth = 3; g.stroke(); }
+function bg(){
+  const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#0D4059'); gr.addColorStop(1, '#092E41');
+  g.fillStyle = gr; g.fillRect(0, 0, W, H);
+}
+
+/* ---------- area foto testimoni (dipakai juga untuk drag) ---------- */
+const TA = { x: 156, y: 566, w: 768, h: 968 };
+const RA = { x: 78, y: 308, w: 924, h: 1274 };
+
+/* ================== TWIBBON TESTIMONI ================== */
+function drawTesti(){
+  const s = T;
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.shadowColor = 'transparent';
+  bg();
+  ring(W, 0, 310, 'rgba(39,125,161,.55)'); ring(W, 0, 210, 'rgba(0,192,96,.35)'); ring(0, H, 320, 'rgba(39,125,161,.55)');
+  // logo
+  g.save(); g.beginPath(); g.arc(170, 150, 94, 0, 7); g.fillStyle = '#fff'; g.fill(); g.clip(); if (logo) g.drawImage(logo, 76, 56, 188, 188); g.restore();
+  g.strokeStyle = 'rgba(255,255,255,.14)'; g.lineWidth = 8; g.beginPath(); g.arc(170, 150, 98, 0, 7); g.stroke();
+  g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.font = '64px Marcellus, serif'; spaced('SENTARA', 296, 129, 8, 'left');
+  g.fillStyle = '#00C060'; g.font = '800 30px ' + SANS; spaced('AKUPUNKTUR', 298, 185, 14, 'left');
+  // judul
+  const t = s.title || ''; const fs = t.length > 11 ? Math.max(60, Math.round(150 * 11 / t.length)) : 150;
+  g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = fs + 'px Marcellus, serif'; g.fillText(t, W / 2, 290 + fs * 0.55);
+  g.fillStyle = '#00C060'; g.fillRect(W / 2 - 60, 290 + fs * 1.1 + 22, 120, 8);
+  // bingkai ponsel
+  const px = 130, py = 540, pw = 820, ph = 1020;
+  g.save(); g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 50; g.shadowOffsetY = 20; rr(px, py, pw, ph, 80); g.fillStyle = '#10242F'; g.fill(); g.restore();
+  rr(px + 3, py + 3, pw - 6, ph - 6, 77); g.lineWidth = 6; g.strokeStyle = '#277DA1'; g.stroke();
+  const sx = TA.x, sy = TA.y, sw = TA.w, sh = TA.h;
+  g.save(); rr(sx, sy, sw, sh, 58); g.clip(); g.fillStyle = '#E8F1F3'; g.fillRect(sx, sy, sw, sh);
+  if (s.photo) {
+    const im = s.photo, iw = im.naturalWidth, ih = im.naturalHeight;
+    let dx, dy, dw, dh;
+    if (s.fit === 'width') { dw = sw; dh = ih * sw / iw; }
+    else { const k = s.fit === 'cover' ? Math.max(sw / iw, sh / ih) : Math.min(sw / iw, sh / ih); dw = iw * k; dh = ih * k; }
+    dx = -dw / 2; dy = -dh / 2;
+    g.translate(sx + sw / 2 + s.px / 100 * sw, sy + sh / 2 + s.py / 100 * sh); g.scale(s.zoom / 100, s.zoom / 100);
+    g.drawImage(im, dx, dy, dw, dh);
+  } else {
+    [['Assalamualaikum kak, bagaimana kondisinya setelah terapi?', 0, '#C9F2D6'], ['Alhamdulillah sudah lebih baik kak', 1, '#fff'], ['Terima kasih, sampai ketemu di terapi berikutnya', 1, '#fff']].forEach(([tx, r, c], i) => {
+      g.font = '600 34px ' + SANS; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+      const ls = wrap(tx, 444), bw = 500, bh = ls.length * 46 + 36, bx = r ? sx + sw - bw - 40 : sx + 40, by = sy + 170 + i * 190;
+      rr(bx, by, bw, bh, 26); g.fillStyle = c; g.fill(); g.fillStyle = '#2B4756'; ls.forEach((q, k) => g.fillText(q, bx + 28, by + 51 + k * 46));
+    });
+    g.textAlign = 'center'; g.fillStyle = '#1B5F7E'; g.font = '700 30px ' + SANS; g.fillText('Area screenshot chat', W / 2, sy + sh - 84);
+  }
+  g.restore();
+  // notch + ikon hati
+  rr(W / 2 - 90, py + 32, 180, 44, 22); g.fillStyle = '#10242F'; g.fill();
+  g.beginPath(); g.arc(px + pw + 8, py + 60, 52, 0, 7); g.fillStyle = '#00C060'; g.fill(); g.lineWidth = 8; g.strokeStyle = '#fff'; g.stroke();
+  g.fillStyle = '#07283A'; g.beginPath(); const hx = px + pw + 8, hy = py + 60;
+  g.moveTo(hx, hy + 24); g.bezierCurveTo(hx - 34, hy + 2, hx - 34, hy - 26, hx - 16, hy - 26); g.bezierCurveTo(hx - 6, hy - 26, hx, hy - 16, hx, hy - 12);
+  g.bezierCurveTo(hx, hy - 16, hx + 6, hy - 26, hx + 16, hy - 26); g.bezierCurveTo(hx + 34, hy - 26, hx + 34, hy + 2, hx, hy + 24); g.fill();
+  // keterangan
+  g.fillStyle = '#fff'; g.font = '700 40px ' + SANS; g.textAlign = 'center'; g.textBaseline = 'middle';
+  wrap(s.caption, 880).slice(0, 3).forEach((q, k) => g.fillText(q, W / 2, 1648 + k * 56));
+  // pill kontak
+  rr(130, 1790, 820, 100, 50); g.fillStyle = '#00C060'; g.fill();
+  const contact = [s.wa, s.ig].filter(Boolean).join('  |  ');
+  let cfs = 36; g.font = '800 ' + cfs + 'px ' + SANS; while (cfs > 22 && g.measureText(contact).width > 760) { cfs -= 2; g.font = '800 ' + cfs + 'px ' + SANS; }
+  g.fillStyle = '#07283A'; g.fillText(contact, W / 2, 1840);
+  // tulisan tambahan
+  s.extras.forEach((e) => {
+    if (!e.text) return;
+    g.save(); g.fillStyle = e.color || '#fff'; g.font = '800 ' + e.size + 'px ' + SANS; g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 12; g.shadowOffsetY = 2;
+    g.textBaseline = 'middle';
+    wrap(e.text, 960).forEach((q, k) => g.fillText(q, W / 2, e.y + e.size * 0.575 + k * e.size * 1.15)); g.restore();
+  });
+  g.restore();
+}
+
+/* ================== TWIBBON TREATMENT ================== */
+function corner(x, y, sx, sy){
+  const P = (u, v) => [x + sx * u, y + sy * v];
+  g.beginPath(); g.moveTo(...P(5, 76)); g.lineTo(...P(5, 22));
+  const a = P(5, 5), b = P(22, 5); g.arcTo(a[0], a[1], b[0], b[1], 17); g.lineTo(...P(76, 5)); g.stroke();
+}
+function drawTreat(){
+  const s = R;
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.shadowColor = 'transparent';
+  bg();
+  ring(990, 90, 308.5, 'rgba(39,125,161,0.55)'); ring(990, 90, 208.5, 'rgba(0,192,96,0.35)'); ring(60, 1860, 318.5, 'rgba(39,125,161,0.55)');
+  g.beginPath(); g.arc(170, 164, 108, 0, Math.PI * 2); g.fillStyle = 'rgba(255,255,255,0.14)'; g.fill();
+  g.save(); g.beginPath(); g.arc(170, 164, 100, 0, Math.PI * 2); g.clip(); g.fillStyle = '#fff'; g.fillRect(70, 64, 200, 200); if (logo) g.drawImage(logo, 70, 64, 200, 200); g.restore();
+  g.textBaseline = 'top'; g.fillStyle = '#fff'; g.font = '88px Marcellus, serif'; spaced('SENTARA', 306, 96, 88 * 0.12, 'left');
+  g.fillStyle = '#00C060'; g.font = '800 38px ' + SANS; spaced('AKUPUNKTUR', 306, 194, 38 * 0.46, 'left');
+  // area foto
+  rr(70, 300, 940, 1290, 40); g.fillStyle = '#fff'; g.fill();
+  g.save(); rr(RA.x, RA.y, RA.w, RA.h, 32); g.clip();
+  const pg = g.createLinearGradient(78, 308, 1002, 1582); pg.addColorStop(0, '#DCEEF4'); pg.addColorStop(1, '#BFE3D2');
+  g.fillStyle = pg; g.fillRect(RA.x, RA.y, RA.w, RA.h);
+  if (s.photo) {
+    const im = s.photo;
+    const k = Math.max(RA.w / im.naturalWidth, RA.h / im.naturalHeight) * (s.zoom / 100);
+    const dw = im.naturalWidth * k, dh = im.naturalHeight * k;
+    const cx = RA.x + RA.w / 2 + s.px / 100 * RA.w, cy = RA.y + RA.h / 2 + s.py / 100 * RA.h;
+    g.drawImage(im, cx - dw / 2, cy - dh / 2, dw, dh);
+  } else {
+    g.strokeStyle = '#277DA1'; g.lineWidth = 6; g.lineJoin = 'round';
+    const ox = 480, oy = 760, k = 5;
+    g.beginPath(); g.moveTo(ox + 4 * k, oy + 8 * k); g.lineTo(ox + 7 * k, oy + 8 * k); g.lineTo(ox + 9 * k, oy + 5 * k); g.lineTo(ox + 15 * k, oy + 5 * k); g.lineTo(ox + 17 * k, oy + 8 * k);
+    g.lineTo(ox + 20 * k, oy + 8 * k); g.lineTo(ox + 21 * k, oy + 9 * k); g.lineTo(ox + 21 * k, oy + 18 * k); g.lineTo(ox + 20 * k, oy + 19 * k); g.lineTo(ox + 4 * k, oy + 19 * k);
+    g.lineTo(ox + 3 * k, oy + 18 * k); g.lineTo(ox + 3 * k, oy + 9 * k); g.closePath(); g.stroke();
+    g.beginPath(); g.arc(ox + 12 * k, oy + 13 * k, 3.5 * k, 0, 7); g.stroke();
+    g.fillStyle = '#1B5F7E'; g.font = '700 44px ' + SANS; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText('Area foto treatment', W / 2, 940); g.fillText('Pilih foto di bawah', W / 2, 998);
+  }
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  s.texts.forEach((t) => {
+    if (!t.text) return;
+    g.font = '800 ' + t.size + 'px ' + SANS; g.shadowColor = 'rgba(0,0,0,0.45)'; g.shadowBlur = 12; g.shadowOffsetY = 4; g.fillStyle = t.color;
+    g.fillText(t.text, RA.x + t.x / 100 * RA.w, RA.y + t.y / 100 * RA.h);
+  });
+  g.shadowColor = 'transparent'; g.shadowBlur = 0; g.shadowOffsetY = 0;
+  g.restore();
+  // sudut hijau
+  g.strokeStyle = '#00C060'; g.lineWidth = 10; g.lineCap = 'butt';
+  corner(44, 274, 1, 1); corner(1036, 274, -1, 1); corner(44, 1616, 1, -1); corner(1036, 1616, -1, -1);
+  // bar keluhan
+  g.save(); g.shadowColor = 'rgba(0,0,0,0.3)'; g.shadowBlur = 30; g.shadowOffsetY = 12; rr(70, 1650, 940, 138, 28); g.fillStyle = '#00C060'; g.fill(); g.restore();
+  const cap = (s.caption || '').toUpperCase();
+  let fs = Math.max(30, Math.min(64, Math.floor(860 / (Math.max(1, cap.length) * 0.68))));
+  g.font = '800 ' + fs + 'px ' + SANS;
+  while (fs > 24 && g.measureText(cap).width + cap.length * fs * 0.01 > 860) { fs -= 2; g.font = '800 ' + fs + 'px ' + SANS; }
+  g.fillStyle = '#07283A'; g.textBaseline = 'middle'; spaced(cap, 540, 1719, fs * 0.01, 'center');
+  if (s.handle) { g.textBaseline = 'top'; g.font = '500 30px ' + SANS; g.fillStyle = 'rgba(255,255,255,0.8)'; spaced(s.handle, 540, 1830, 2.4, 'center'); }
+  g.restore();
+}
+
+/* ---------- render ---------- */
+let raf = 0;
+function draw(){ if (raf) return; raf = requestAnimationFrame(() => { raf = 0; mode === 'T' ? drawTesti() : drawTreat(); }); }
+function drawNow(){ mode === 'T' ? drawTesti() : drawTreat(); }
+
+/* ---------- tab ---------- */
+function setMode(m){
+  mode = m;
+  $('tabT').setAttribute('aria-pressed', m === 'T'); $('tabR').setAttribute('aria-pressed', m === 'R');
+  $('pT').classList.toggle('hidden', m !== 'T'); $('pR').classList.toggle('hidden', m !== 'R');
+  $('resCard').classList.add('hidden');
+  draw();
+}
+$('tabT').onclick = () => setMode('T');
+$('tabR').onclick = () => setMode('R');
+
+/* ---------- input testimoni ---------- */
+function bindText(id, obj, key, store){
+  const el = $(id); el.value = obj[key];
+  el.addEventListener('input', () => { obj[key] = el.value; if (store) persist(); draw(); });
+}
+bindText('tTitle', T, 'title', true); bindText('tCap', T, 'caption'); bindText('tWa', T, 'wa', true); bindText('tIg', T, 'ig', true);
+bindText('rCap', R, 'caption'); bindText('rHandle', R, 'handle', true);
+
+function syncT(){ $('tZoom').value = T.zoom; $('tZoomV').textContent = T.zoom; $('tPx').value = T.px; $('tPy').value = T.py; $('tFit').value = T.fit; $('tPhotoCtl').classList.toggle('hidden', !T.photo); }
+function syncR(){ $('rZoom').value = R.zoom; $('rZoomV').textContent = R.zoom; $('rPx').value = R.px; $('rPy').value = R.py; $('rPhotoCtl').classList.toggle('hidden', !R.photo); }
+
+function readFile(f){ return new Promise((res) => { const r = new FileReader(); r.onload = () => res(String(r.result)); r.onerror = () => res(''); r.readAsDataURL(f); }); }
+
+$('tFile').addEventListener('change', async (e) => {
+  const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
+  const im = await loadImg(await readFile(f)); if (!im) { toast('Gambar tidak bisa dibuka.'); return; }
+  T.photo = im; T.orig = im; T.fit = 'fit'; T.zoom = 100; T.px = 0; T.py = 0; sel = null;
+  $('cropImg').src = im.src; $('selBox').classList.add('hidden');
+  syncT(); draw();
+});
+$('tFit').onchange = (e) => { T.fit = e.target.value; draw(); };
+$('tZoom').oninput = (e) => { T.zoom = +e.target.value; $('tZoomV').textContent = T.zoom; draw(); };
+$('tPx').oninput = (e) => { T.px = +e.target.value; draw(); };
+$('tPy').oninput = (e) => { T.py = +e.target.value; draw(); };
+$('tDel').onclick = () => { T.photo = null; T.orig = null; syncT(); draw(); };
+
+/* crop */
+let sel = null, cs = null;
+const box = $('cropBox');
+function relPt(e){ const r = box.getBoundingClientRect(); return { x: Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), y: Math.max(0, Math.min(1, (e.clientY - r.top) / r.height)) }; }
+box.addEventListener('pointerdown', (e) => { cs = relPt(e); try { box.setPointerCapture(e.pointerId); } catch (x) {} });
+box.addEventListener('pointermove', (e) => {
+  if (!cs) return; const p = relPt(e);
+  sel = { x: Math.min(cs.x, p.x), y: Math.min(cs.y, p.y), w: Math.abs(p.x - cs.x), h: Math.abs(p.y - cs.y) };
+  const sb = $('selBox'); sb.classList.remove('hidden');
+  sb.style.left = sel.x * 100 + '%'; sb.style.top = sel.y * 100 + '%'; sb.style.width = sel.w * 100 + '%'; sb.style.height = sel.h * 100 + '%';
+});
+box.addEventListener('pointerup', () => { cs = null; });
+box.addEventListener('pointercancel', () => { cs = null; });
+$('tCrop').onclick = async () => {
+  if (!T.orig) return;
+  if (!sel || sel.w < 0.03 || sel.h < 0.03) { toast('Pilih area crop dulu dengan menggeser pada gambar.'); return; }
+  const im = T.orig, cw = Math.round(sel.w * im.naturalWidth), ch = Math.round(sel.h * im.naturalHeight);
+  const c = document.createElement('canvas'); c.width = cw; c.height = ch;
+  c.getContext('2d').drawImage(im, sel.x * im.naturalWidth, sel.y * im.naturalHeight, cw, ch, 0, 0, cw, ch);
+  T.photo = await loadImg(c.toDataURL('image/jpeg', 0.95)); T.fit = 'fit'; T.zoom = 100; T.px = 0; T.py = 0;
+  sel = null; $('selBox').classList.add('hidden'); syncT(); draw(); toast('Crop diterapkan.');
+};
+$('tReset').onclick = () => { T.photo = T.orig; T.fit = 'fit'; T.zoom = 100; T.px = 0; T.py = 0; sel = null; $('selBox').classList.add('hidden'); syncT(); draw(); };
+
+/* tulisan tambahan testimoni */
+function renderTExtras(){
+  const wrapEl = $('tExtras'); wrapEl.innerHTML = '';
+  T.extras.forEach((e, i) => {
+    const d = document.createElement('div'); d.className = 'item';
+    d.innerHTML = '<label for="te' + e.id + '">Tulisan ' + (i + 1) + '</label>' +
+      '<input type="text" id="te' + e.id + '">' +
+      '<label for="ty' + e.id + '">Posisi atas-bawah</label><input type="range" id="ty' + e.id + '" min="0" max="1850">' +
+      '<label for="ts' + e.id + '">Ukuran huruf</label><input type="range" id="ts' + e.id + '" min="24" max="140">' +
+      '<div class="row"><div class="row" style="justify-content:flex-start"><label for="tc' + e.id + '">Warna</label><input type="color" id="tc' + e.id + '"></div>' +
+      '<button type="button" class="btn danger">Hapus</button></div>';
+    wrapEl.appendChild(d);
+    const [tx, ty, ts, tc] = ['te', 'ty', 'ts', 'tc'].map((p) => d.querySelector('#' + p + e.id));
+    tx.value = e.text; ty.value = e.y; ts.value = e.size; tc.value = e.color;
+    tx.oninput = () => { e.text = tx.value; draw(); };
+    ty.oninput = () => { e.y = +ty.value; draw(); };
+    ts.oninput = () => { e.size = +ts.value; draw(); };
+    tc.oninput = () => { e.color = tc.value; draw(); };
+    d.querySelector('button').onclick = () => { T.extras = T.extras.filter((x) => x !== e); renderTExtras(); draw(); };
+  });
+}
+$('tAdd').onclick = () => { T.extras.push({ id: nextId++, text: 'Tulisan baru', y: 1560, size: 56, color: '#ffffff' }); renderTExtras(); draw(); };
+
+/* ---------- input treatment ---------- */
+$('rFile').addEventListener('change', async (e) => {
+  const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
+  const im = await loadImg(await readFile(f)); if (!im) { toast('Foto tidak bisa dibuka.'); return; }
+  R.photo = im; R.zoom = 100; R.px = 0; R.py = 0; syncR(); draw();
+});
+$('rZoom').oninput = (e) => { R.zoom = +e.target.value; $('rZoomV').textContent = R.zoom; draw(); };
+$('rPx').oninput = (e) => { R.px = +e.target.value; draw(); };
+$('rPy').oninput = (e) => { R.py = +e.target.value; draw(); };
+$('rDel').onclick = () => { R.photo = null; syncR(); draw(); };
+
+function renderRExtras(){
+  const wrapEl = $('rExtras'); wrapEl.innerHTML = '';
+  R.texts.forEach((t, i) => {
+    const d = document.createElement('div'); d.className = 'item';
+    d.innerHTML = '<label for="re' + t.id + '">Tulisan ' + (i + 1) + '</label><input type="text" id="re' + t.id + '">' +
+      '<label for="rs' + t.id + '">Ukuran</label><input type="range" id="rs' + t.id + '" min="24" max="200">' +
+      '<label for="rx' + t.id + '">Posisi kiri-kanan</label><input type="range" id="rx' + t.id + '" min="0" max="100">' +
+      '<label for="ry' + t.id + '">Posisi atas-bawah</label><input type="range" id="ry' + t.id + '" min="0" max="100">' +
+      '<div class="row"><div class="row" style="justify-content:flex-start"><label for="rc' + t.id + '">Warna</label><input type="color" id="rc' + t.id + '"></div>' +
+      '<button type="button" class="btn danger">Hapus</button></div>';
+    wrapEl.appendChild(d);
+    const [te, rs, rx, ry, rc] = ['re', 'rs', 'rx', 'ry', 'rc'].map((p) => d.querySelector('#' + p + t.id));
+    te.value = t.text; rs.value = t.size; rx.value = t.x; ry.value = t.y; rc.value = t.color;
+    te.oninput = () => { t.text = te.value; draw(); };
+    rs.oninput = () => { t.size = +rs.value; draw(); };
+    rx.oninput = () => { t.x = +rx.value; draw(); };
+    ry.oninput = () => { t.y = +ry.value; draw(); };
+    rc.oninput = () => { t.color = rc.value; draw(); };
+    d.querySelector('button').onclick = () => { R.texts = R.texts.filter((x) => x !== t); renderRExtras(); draw(); };
+  });
+}
+$('rAdd').onclick = () => { R.texts.push({ id: nextId++, text: 'Tulisan baru', size: 64, x: 50, y: 50, color: '#ffffff' }); renderRExtras(); draw(); };
+
+/* ---------- geser foto langsung di pratinjau ---------- */
+let drag = null;
+cv.addEventListener('pointerdown', (e) => {
+  const s = mode === 'T' ? T : R; if (!s.photo) return;
+  drag = { x: e.clientX, y: e.clientY, px: s.px, py: s.py };
+  try { cv.setPointerCapture(e.pointerId); } catch (x) {}
+});
+cv.addEventListener('pointermove', (e) => {
+  if (!drag) return;
+  const s = mode === 'T' ? T : R, A = mode === 'T' ? TA : RA;
+  const k = W / cv.getBoundingClientRect().width;
+  const clamp = (v) => Math.max(-100, Math.min(100, Math.round(v)));
+  s.px = clamp(drag.px + (e.clientX - drag.x) * k / A.w * 100);
+  s.py = clamp(drag.py + (e.clientY - drag.y) * k / A.h * 100);
+  mode === 'T' ? syncT() : syncR(); draw();
+});
+['pointerup', 'pointercancel'].forEach((ev) => cv.addEventListener(ev, () => { drag = null; }));
+
+/* ---------- simpan & bagikan ---------- */
+let tt = 0;
+function toast(m){ const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 3200); }
+function fname(){ const d = new Date(), p = (n) => String(n).padStart(2, '0'); return (mode === 'T' ? 'testimoni' : 'treatment') + '-sentara-' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()) + '.png'; }
+async function makeBlob(){
+  await fontsReady; drawNow();
+  const blob = await new Promise((r) => cv.toBlob(r, 'image/png'));
+  const url = URL.createObjectURL(blob);
+  $('result').src = url; $('resCard').classList.remove('hidden');
+  return { blob, url };
+}
+$('bSave').onclick = async () => {
+  try {
+    const { blob, url } = await makeBlob();
+    const a = document.createElement('a'); a.href = url; a.download = fname(); document.body.appendChild(a); a.click(); a.remove();
+    toast('Gambar disimpan ke folder Download.');
+  } catch (e) { toast('Gagal menyimpan. Tekan lama gambar hasil lalu pilih Simpan.'); }
+};
+$('bShare').onclick = async () => {
+  try {
+    const { blob } = await makeBlob();
+    const file = new File([blob], fname(), { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file] });
+    } else {
+      toast('Bagikan langsung tidak didukung di sini. Pakai Simpan gambar.');
+    }
+  } catch (e) { if (!e || e.name !== 'AbortError') toast('Gagal membagikan. Pakai Simpan gambar.'); }
+};
+
+/* ---------- mulai ---------- */
+const fontsReady = Promise.race([
+  Promise.all(['64px Marcellus', "500 30px 'Plus Jakarta Sans'", "600 30px 'Plus Jakarta Sans'", "700 30px 'Plus Jakarta Sans'", "800 30px 'Plus Jakarta Sans'"].map((f) => document.fonts.load(f))).catch(() => {}),
+  new Promise((r) => setTimeout(r, 4000))
+]);
+loadImg('logo.png').then((im) => { logo = im; draw(); });
+fontsReady.then(draw);
+syncT(); syncR(); drawNow();
+
+if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {})); }
+})();
+</script>
+</body>
+</html>
