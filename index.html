@@ -67,6 +67,12 @@ input[type=color]{width:56px;height:44px;padding:0;border:2px solid var(--line);
 </div>
 
 <main>
+  <div class="card hidden" id="wvNote" style="border-color:#E0A100;background:#FFF8E1">
+    <h2>Buka lewat browser di perangkat ini</h2>
+    <div>Di perangkat ini, APK tidak bisa membuka galeri dan menyimpan gambar. Salin alamat di bawah, lalu buka di browser (misalnya Huawei Browser). Setelah itu pilih menu &rsaquo; <b>Tambahkan ke layar utama</b> supaya bisa dibuka seperti aplikasi.</div>
+    <input type="text" id="wvUrl" readonly>
+    <button type="button" class="btn primary" id="wvCopy">Salin alamat</button>
+  </div>
   <div class="preview"><canvas id="cv" width="1080" height="1920" aria-label="Pratinjau twibbon"></canvas></div>
   <div class="hint">Geser foto langsung di pratinjau untuk mengatur posisinya.</div>
 
@@ -500,6 +506,17 @@ $('bShare').onclick = async () => {
     }
   } catch (e) { if (!e || e.name !== 'AbortError') toast('Gagal membagikan. Pakai Simpan gambar.'); }
 };
+
+/* ---------- deteksi mode WebView (APK tanpa Chrome, mis. Huawei) ---------- */
+const inWebView = /; wv\)/.test(navigator.userAgent);
+if (inWebView) {
+  const url = location.origin + location.pathname.replace(/index\.html$/, '');
+  $('wvNote').classList.remove('hidden'); $('wvUrl').value = url;
+  $('wvCopy').onclick = async () => {
+    try { await navigator.clipboard.writeText(url); toast('Alamat tersalin. Tempel di browser.'); }
+    catch (e) { const i = $('wvUrl'); i.focus(); i.select(); try { document.execCommand('copy'); toast('Alamat tersalin. Tempel di browser.'); } catch (x) { toast('Tekan lama kotak alamat lalu pilih Salin.'); } }
+  };
+}
 
 /* ---------- mulai ---------- */
 const fontsReady = Promise.race([
